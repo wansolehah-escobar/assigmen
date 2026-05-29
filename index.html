@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculus in Malaysian Agro-Product Tech: Mushroom Biomass</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0fdf4;
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8 text-gray-800">
+
+    <div class="max-w-5xl mx-auto bg-white rounded-2xl shadow-xl overflow-hidden border border-emerald-100">
+        
+        <header class="bg-gradient-to-r from-emerald-600 to-teal-700 p-6 text-white text-center md:text-left">
+            <span class="text-xs font-semibold tracking-wider uppercase bg-emerald-500/30 px-3 py-1 rounded-full">SFP: Agro Product Technology Application</span>
+            <h1 class="text-2xl md:text-3xl font-bold mt-2">Calculus in Action: Grey Oyster Mushroom (*Pleurotus ostreatus*) Cultivation</h1>
+            <p class="text-emerald-100 text-sm mt-1">Modeling biomass accumulation rates using first-order derivatives.</p>
+        </header>
+
+        <div class="p-6 grid grid-cols-1 lg:grid-cols-3 gap-6">
+            
+            <div class="lg:col-span-1 space-y-6">
+                <div class="bg-emerald-50 p-4 rounded-xl border border-emerald-200">
+                    <h2 class="font-bold text-emerald-900 text-lg mb-2">The Bioscience Problem</h2>
+                    <p class="text-sm text-emerald-800 leading-relaxed">
+                        In Malaysian agro-processing, optimizing the harvest window for Grey Oyster Mushrooms grown on rubberwood sawdust substrate is crucial for maximum yield efficiency. 
+                        Initial growth is slow (lag phase), followed by rapid cell division (exponential phase), before leveling off due to substrate nutrient depletion (stationary phase). 
+                        By finding the <strong>derivative $f'(x)$</strong>, food technologists can pinpoint the exact day of maximum growth velocity to optimize climate control and harvesting logistics.
+                    </p>
+                    <p class="text-xs text-emerald-600 mt-3 font-semibold">
+                        Data inspired by: *Malaysian Journal of Microbiology (MJM)* & MARDITech optimization baselines.
+                    </p>
+                </div>
+
+                <div class="bg-white p-4 rounded-xl border border-gray-200 shadow-sm space-y-4">
+                    <h3 class="font-bold text-gray-900 border-b pb-2">Mathematical Modeling</h3>
+                    
+                    <div>
+                        <span class="text-xs font-bold text-gray-500 block uppercase">Yield Function $f(x)$</span>
+                        <div class="bg-gray-50 p-2 rounded font-mono text-xs text-emerald-700 overflow-x-auto my-1">
+                            f(x) = L / (1 + e^(-k * (x - x0)))
+                        </div>
+                        <p class="text-xs text-gray-600">
+                            Where Max Yield ($L$) = 250g, Growth Rate ($k$) = 0.2, Inflection Day ($x_0$) = 20.
+                        </p>
+                    </div>
+
+                    <div>
+                        <span class="text-xs font-bold text-gray-500 block uppercase">Derivative $f'(x)$ (Rate of Growth)</span>
+                        <div class="bg-gray-50 p-2 rounded font-mono text-xs text-blue-700 overflow-x-auto my-1">
+                            f'(x) = k * f(x) * (1 - (f(x) / L))
+                        </div>
+                        <p class="text-xs text-gray-600">
+                            Calculates the instantaneous weight gain in <strong>grams per day (g/day)</strong> at Day $x$.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="lg:col-span-2 flex flex-col justify-between space-y-6">
+                
+                <div class="bg-white p-4 rounded-xl border border-gray-200 shadow-sm flex-1 relative">
+                    <div class="text-center mb-2">
+                        <span class="inline-block bg-blue-100 text-blue-800 text-xs px-3 py-1 rounded-full font-medium">
+                            💡 Interaction Enabled: Click anywhere inside the chart area!
+                        </span>
+                    </div>
+                    <div class="h-64 md:h-80 w-full">
+                        <canvas id="growthChart"></canvas>
+                    </div>
+                </div>
+
+                <div id="analysisOutput" class="bg-gradient-to-br from-slate-800 to-slate-900 text-white p-5 rounded-xl shadow-inner transition-all duration-300 transform">
+                    <h3 class="text-amber-400 font-bold text-sm tracking-wide uppercase">🔬 Live Calculus Analysis Panel</h3>
+                    <div id="placeholderText" class="text-sm text-slate-400 mt-2 italic">
+                        Click on a data point along the graph curve to calculate the derivative and pull up the agro-product field report.
+                    </div>
+                    <div id="dataContent" class="hidden mt-3 space-y-3">
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <span class="text-xs text-slate-400 block">Cultivation Time</span>
+                                <span id="outDay" class="text-xl font-bold text-white">Day 0</span>
+                            </div>
+                            <div>
+                                <span class="text-xs text-slate-400 block">Current Mushroom Weight $f(x)$</span>
+                                <span id="outWeight" class="text-xl font-bold text-emerald-400">0.00 g</span>
+                            </div>
+                        </div>
+                        <div class="border-t border-slate-700 pt-3">
+                            <span class="text-xs text-amber-400 font-semibold block uppercase tracking-wider">
+                                Derivative Output $f'(x)$ [Instantaneous Growth Rate]
+                            </span>
+                            <div class="flex items-baseline space-x-2 mt-1">
+                                <span id="outDerivative" class="text-3xl font-extrabold text-blue-400">0.00</span>
+                                <span class="text-sm text-slate-300 font-medium">grams / day</span>
+                            </div>
+                        </div>
+                        <div class="bg-slate-800/80 p-3 rounded-lg border border-slate-700 text-sm text-slate-200">
+                            <strong>Field Interpretation:</strong> <span id="outExplanation"></span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <footer class="bg-gray-50 border-t border-gray-100 px-6 py-4 text-xs text-gray-500 flex flex-col md:flex-row justify-between gap-2">
+            <div><strong>SFP Course Application Portfolio:</strong> Mathematical Modeling in Biosystems</div>
+            <div>Data Parameters Baselines: <em>MARDI Manual Penanaman Cendawan Tiram Kelabu</em></div>
+        </footer>
+    </div>
+
+    <script>
+        // Constants representing biological constraints for Grey Oyster Mushroom growth
+        const L = 250;    // Maximum theoretical biological carrying capacity/yield per bag (grams)
+        const k = 0.2;    // Growth coefficient factor under standard Malaysian room temperatures (27-30°C)
+        const x0 = 20;    // Inflection point: Day of peak biological activity/fastest growth rate
+
+        // Logistic Growth function f(x)
+        function f(x) {
+            return L / (1 + Math.exp(-k * (x - x0)));
+        }
+
+        // Derivative function f'(x)
+        function df(x) {
+            let currentYield = f(x);
+            return k * currentYield * (1 - (currentYield / L));
+        }
+
+        // Generate data arrays for 40 days of cultivation cycle
+        const labels = [];
+        const growthData = [];
+        const derivativeData = [];
+
+        for (let day = 0; day <= 40; day++) {
+            labels.push(`Day ${day}`);
+            growthData.push(f(day).toFixed(2));
+            derivativeData.push(df(day).toFixed(2));
+        }
+
+        // Generate customized layman explanations based on plant physiological phases
+        function getLaymanExplanation(day, rate) {
+            if (day < 10) {
+                return `The spawn is establishing its mycelium network throughout the rubberwood sawdust. Growth is slow ($f'(x)$ is low) because the mushroom is absorbing nutrients rather than expanding mass.`;
+            } else if (day >= 10 && day <= 18) {
+                return `The crop has entered its vegetative sprint! The derivative is accelerating dramatically. The mushroom bag is burning through nutrients efficiently, adding roughly ${rate} grams of biomass every single day.`;
+            } else if (day > 18 && day <= 22) {
+                return `CRITICAL PEAK ACTION ($f'(x)$ is at its absolute maximum of ~12.5g/day). This is the biological inflection point. The mycelium has fully colonized the bag. It is the optimal operational window for resource management.`;
+            } else if (day > 22 && day <= 32) {
+                return `Growth is slowing down ($f'(x)$ is diminishing). The mushroom is reaching its genetic/space limits inside the bag, and standard agricultural inputs yield fewer physical grams than before.`;
+            } else {
+                return `Stationary phase reached. The derivative approaches 0g/day. The crop has fully matured and is ready for harvesting and downstream agro-packaging processing. Delaying harvest past this point wastes warehouse space.`;
+            }
+        }
+
+        // Initialize Chart.js configuration
+        const ctx = document.getElementById('growthChart').getContext('2d');
+        const growthChart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: labels,
+                datasets: [
+                    {
+                        label: 'Mushroom Weight f(x) (grams)',
+                        data: growthData,
+                        borderColor: '#10b981',
+                        backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                        fill: true,
+                        tension: 0.3,
+                        yAxisID: 'y',
+                    },
+                    {
+                        label: "Growth Rate f'(x) (g/day)",
+                        data: derivativeData,
+                        borderColor: '#3b82f6',
+                        borderDash: [5, 5],
+                        backgroundColor: 'transparent',
+                        tension: 0.3,
+                        yAxisID: 'y1',
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                interaction: {
+                    mode: 'index',
+                    intersect: false,
+                },
+                plugins: {
+                    legend: {
+                        position: 'top',
+                    },
+                    tooltip: {
+                        callbacks: {
+                            footer: (tooltipItems) => {
+                                return 'Click to freeze point analysis below';
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        type: 'linear',
+                        display: true,
+                        position: 'left',
+                        title: {
+                            display: true,
+                            text: 'Total Weight Accumulation (grams)',
+                            color: '#10b981'
+                        }
+                    },
+                    y1: {
+                        type: 'linear',
+                        display: true,
+                        position: 'right',
+                        title: {
+                            display: true,
+                            text: 'Instantaneous Growth Velocity (g/day)',
+                            color: '#3b82f6'
+                        },
+                        grid: {
+                            drawOnChartArea: false, // only want the grid lines for one axis
+                        },
+                    },
+                },
+                // Triggered event when student clicks inside the canvas graph area
+                onClick: (e) => {
+                    const points = growthChart.getElementsAtEventForMode(e, 'nearest', { intersect: false }, true);
+                    if (points.length > 0) {
+                        const index = points[0].index;
+                        const selectedDay = index; // index aligns perfectly with Day 0 to Day 40
+                        
+                        const currentWeight = f(selectedDay).toFixed(2);
+                        const currentRate = df(selectedDay).toFixed(2);
+                        const explanation = getLaymanExplanation(selectedDay, currentRate);
+
+                        // Update dashboard elements interactively
+                        document.getElementById('placeholderText').classList.add('hidden');
+                        document.getElementById('dataContent').classList.remove('hidden');
+                        
+                        document.getElementById('outDay').innerText = `Day ${selectedDay}`;
+                        document.getElementById('outWeight').innerText = `${currentWeight} g`;
+                        document.getElementById('outDerivative').innerText = `${currentRate}`;
+                        document.getElementById('outExplanation').innerHTML = explanation;
+
+                        // Give a visual pulse animation to the output box when a node is clicked
+                        const panel = document.getElementById('analysisOutput');
+                        panel.classList.remove('scale-100');
+                        panel.classList.add('scale-102', 'border-amber-400', 'border');
+                        setTimeout(() => {
+                            panel.classList.remove('scale-102', 'border-amber-400', 'border');
+                            panel.classList.add('scale-100');
+                        }, 200);
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>
